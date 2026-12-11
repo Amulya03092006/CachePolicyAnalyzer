@@ -2,7 +2,7 @@ package com.cacheanalyzer.algorithms;
 
 import java.util.*;
 
-public class LRU {
+public class LRU implements CachePolicy {
 
     private int capacity;
 

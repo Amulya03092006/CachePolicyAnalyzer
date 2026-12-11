@@ -2,7 +2,7 @@ package com.cacheanalyzer.algorithms;
 
 import java.util.*;
 
-public class FIFO {
+public class FIFO implements CachePolicy {
 
     private int capacity;
 
