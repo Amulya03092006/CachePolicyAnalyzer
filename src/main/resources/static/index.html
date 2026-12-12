@@ -135,6 +135,76 @@
 
         </section>
 
+        <!-- AUTOMATED BENCHMARK SECTION -->
+        <section class="panel benchmark-section" id="benchmarkSection">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-number">04</span>
+                    <h2>Automated Benchmark Analysis</h2>
+                    <p>
+                        Test all three policies using standardized
+                        real-world workload patterns.
+                    </p>
+                </div>
+            </div>
+
+            <div class="benchmark-info">
+
+                <div class="benchmark-info-card">
+                    <h3>Recency-Biased Workload</h3>
+                    <p>
+                        Simulates products that are frequently accessed
+                        again after recent use.
+                    </p>
+                    <span>10,000 Requests</span>
+                </div>
+
+                <div class="benchmark-info-card">
+                    <h3>Zipfian Workload</h3>
+                    <p>
+                        Simulates a few popular products receiving
+                        most of the requests.
+                    </p>
+                    <span>10,000 Requests</span>
+                </div>
+
+            </div>
+
+            <button class="run-btn benchmark-btn"
+                    id="benchmarkBtn"
+                    type="button">
+                <span>Run Automated Benchmark</span>
+                <span>→</span>
+            </button>
+
+            <p id="benchmarkMessage"
+               class="message"
+               role="status"
+               aria-live="polite"></p>
+
+            <div id="benchmarkResults" hidden>
+
+                <div class="benchmark-result-group">
+                    <h3>Recency-Biased Results</h3>
+                    <div id="recencyResults" class="benchmark-table"></div>
+                    <div id="recencyRecommendation"
+                         class="best-policy"></div>
+                </div>
+
+                <div class="benchmark-result-group">
+                    <h3>Zipfian Results</h3>
+                    <div id="zipfianResults" class="benchmark-table"></div>
+                    <div id="zipfianRecommendation"
+                         class="best-policy"></div>
+                </div>
+
+                <p id="benchmarkSummary" class="benchmark-summary"></p>
+
+            </div>
+
+        </section>
+
         <!-- FOOTER -->
         <footer>
             <h3>Cache Policy Analyzer</h3>

@@ -10,8 +10,15 @@ const resultsSection = document.getElementById("resultsSection");
 const comparisonSection = document.getElementById("comparisonSection");
 const bestPolicy = document.getElementById("bestPolicy");
 
-// Load sample data
+// Benchmark elements
+const benchmarkButton = document.getElementById("benchmarkBtn");
+const benchmarkMessage = document.getElementById("benchmarkMessage");
+const benchmarkResults = document.getElementById("benchmarkResults");
+
+
+// LOAD SAMPLE DATA
 sampleButton.addEventListener("click", function () {
+
     document.getElementById("capacity").value = 3;
 
     document.getElementById("requests").value =
@@ -21,10 +28,13 @@ sampleButton.addEventListener("click", function () {
     message.className = "message loading";
 });
 
-// Run simulation
+
+// RUN MANUAL SIMULATION
 async function runSimulation() {
 
-    const capacity = Number(document.getElementById("capacity").value);
+    const capacity = Number(
+        document.getElementById("capacity").value
+    );
 
     const requestText =
         document.getElementById("requests").value.trim();
@@ -32,7 +42,6 @@ async function runSimulation() {
     message.textContent = "";
     message.className = "message";
 
-    // Input validation
     if (!Number.isInteger(capacity) || capacity < 1) {
         showMessage("Enter a valid cache capacity.", "error");
         return;
@@ -52,7 +61,6 @@ async function runSimulation() {
         return;
     }
 
-    // Hide old results while a new simulation runs
     resultsSection.hidden = true;
     comparisonSection.hidden = true;
 
@@ -63,7 +71,6 @@ async function runSimulation() {
 
     try {
 
-        // Send request to Spring Boot backend
         const response = await fetch("/api/simulate", {
 
             method: "POST",
@@ -86,27 +93,24 @@ async function runSimulation() {
 
         const policies = ["FIFO", "LRU", "LFU"];
 
-        // Check backend response
         policies.forEach(policy => {
+
             if (!data[policy]) {
                 throw new Error("Missing " + policy + " results.");
             }
         });
 
-        // Display algorithm results
+        if (!data.recommendation) {
+            throw new Error("Backend recommendation is missing.");
+        }
+
         displayResults(data, policies);
-
-        // Display performance chart
         displayChart(data, policies);
+        displayBestPolicy(data);
 
-        // Display best hit rate
-        displayBestPolicy(data, policies);
-
-        // Show sections only after successful simulation
         resultsSection.hidden = false;
         comparisonSection.hidden = false;
 
-        // Success message appears after the result sections
         showMessage(
             "Simulation and comparison completed successfully!",
             "success"
@@ -126,13 +130,14 @@ async function runSimulation() {
     } finally {
 
         runButton.disabled = false;
+
         runButton.innerHTML =
             "<span>Run Simulation</span><span>→</span>";
     }
 }
 
 
-// Display FIFO, LRU and LFU result cards
+// DISPLAY MANUAL RESULTS
 function displayResults(data, policies) {
 
     results.innerHTML = "";
@@ -149,7 +154,6 @@ function displayResults(data, policies) {
 
         card.appendChild(title);
 
-        // Hit rate
         const hitRate = document.createElement("div");
         hitRate.className = "hit-rate";
 
@@ -165,7 +169,6 @@ function displayResults(data, policies) {
 
         card.appendChild(hitRate);
 
-        // Metrics
         const metrics = [
             ["Cache Hits", result.hits],
             ["Cache Misses", result.misses],
@@ -195,7 +198,6 @@ function displayResults(data, policies) {
             card.appendChild(row);
         });
 
-        // Final cache
         const cacheDetails = document.createElement("div");
         cacheDetails.className = "cache-details";
 
@@ -216,7 +218,7 @@ function displayResults(data, policies) {
 }
 
 
-// Display performance comparison chart
+// DISPLAY MANUAL COMPARISON CHART
 function displayChart(data, policies) {
 
     chart.innerHTML = "";
@@ -259,29 +261,217 @@ function displayChart(data, policies) {
 }
 
 
-// Identify the algorithm with the highest hit rate
-function displayBestPolicy(data, policies) {
+// DISPLAY MANUAL RECOMMENDATION
+function displayBestPolicy(data) {
+
+    if (!data.recommendation) {
+
+        bestPolicy.textContent =
+            "Recommendation is not available.";
+
+        return;
+    }
+
+    const recommendation = data.recommendation;
+
+    bestPolicy.textContent =
+        "Recommended Policy: " + recommendation.policy +
+        " | Hit Rate: " +
+        Number(recommendation.hitRate).toFixed(2) + "%" +
+        " | " + recommendation.reason;
+}
+
+
+// RUN AUTOMATED BENCHMARK
+async function runBenchmark() {
+
+    benchmarkButton.disabled = true;
+
+    benchmarkButton.innerHTML =
+        "<span>Running Benchmark...</span>";
+
+    benchmarkResults.hidden = true;
+
+    benchmarkMessage.textContent =
+        "Running 10,000 requests across all three policies. Please wait...";
+
+    benchmarkMessage.className = "message loading";
+
+    try {
+
+        const response = await fetch("/api/benchmark", {
+
+            method: "POST"
+
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error: " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!data.recencyBiased || !data.zipfian) {
+            throw new Error("Benchmark results are incomplete.");
+        }
+
+        const policies = ["FIFO", "LRU", "LFU"];
+
+        validateBenchmark(data.recencyBiased, policies);
+        validateBenchmark(data.zipfian, policies);
+
+        // Display both workload results
+        displayBenchmarkResults(
+            data.recencyBiased,
+            "recencyResults",
+            "recencyRecommendation",
+            policies
+        );
+
+        displayBenchmarkResults(
+            data.zipfian,
+            "zipfianResults",
+            "zipfianRecommendation",
+            policies
+        );
+
+        document.getElementById("benchmarkSummary").textContent =
+            "Benchmark completed using cache capacity " +
+            data.capacity + " and " + data.totalRequests +
+            " requests per workload. The best policy depends on the workload pattern.";
+
+        benchmarkResults.hidden = false;
+
+        benchmarkMessage.textContent =
+            "Automated benchmark completed successfully!";
+
+        benchmarkMessage.className = "message success";
+
+    } catch (error) {
+
+        benchmarkResults.hidden = true;
+
+        benchmarkMessage.textContent =
+            "Benchmark error: " + error.message +
+            ". Check whether the Spring Boot backend is running.";
+
+        benchmarkMessage.className = "message error";
+
+    } finally {
+
+        benchmarkButton.disabled = false;
+
+        benchmarkButton.innerHTML =
+            "<span>Run Automated Benchmark</span><span>→</span>";
+    }
+}
+
+
+// VALIDATE BENCHMARK DATA
+function validateBenchmark(data, policies) {
+
+    policies.forEach(policy => {
+
+        if (!data[policy]) {
+            throw new Error("Missing " + policy + " benchmark.");
+        }
+
+        if (
+            !Number.isFinite(Number(data[policy].hitRate)) ||
+            !Number.isFinite(Number(data[policy].executionTimeMs))
+        ) {
+            throw new Error("Invalid benchmark metrics for " + policy);
+        }
+    });
+
+    if (!data.recommendation) {
+        throw new Error("Benchmark recommendation is missing.");
+    }
+}
+
+
+// DISPLAY BENCHMARK TABLE AND RECOMMENDATION
+function displayBenchmarkResults(
+    data,
+    tableId,
+    recommendationId,
+    policies
+) {
+
+    const tableContainer = document.getElementById(tableId);
+
+    tableContainer.innerHTML = "";
 
     const highestRate = Math.max(
         ...policies.map(policy => Number(data[policy].hitRate))
     );
 
-    const winners = policies.filter(
-        policy => Number(data[policy].hitRate) === highestRate
-    );
+    const table = document.createElement("table");
 
-    if (winners.length === policies.length) {
-        bestPolicy.textContent =
-            "All three algorithms have the same cache hit rate.";
-    } else {
-        bestPolicy.textContent =
-            "Best Hit Rate: " + winners.join(" and ") +
-            " with " + highestRate.toFixed(2) + "%.";
-    }
+    const header = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    ["Algorithm", "Hits", "Misses", "Hit Rate", "Evictions", "Time (ms)"]
+        .forEach(title => {
+
+            const th = document.createElement("th");
+            th.textContent = title;
+            headerRow.appendChild(th);
+        });
+
+    header.appendChild(headerRow);
+    table.appendChild(header);
+
+    const body = document.createElement("tbody");
+
+    policies.forEach(policy => {
+
+        const result = data[policy];
+
+        const row = document.createElement("tr");
+
+        if (Number(result.hitRate) === highestRate) {
+            row.className = "best-result";
+        }
+
+        const values = [
+            policy,
+            result.hits,
+            result.misses,
+            Number(result.hitRate).toFixed(2) + "%",
+            result.evictions,
+            Number(result.executionTimeMs).toFixed(4)
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+            cell.textContent = value;
+
+            row.appendChild(cell);
+        });
+
+        body.appendChild(row);
+    });
+
+    table.appendChild(body);
+    tableContainer.appendChild(table);
+
+    // Display recommendation
+    const recommendation =
+        document.getElementById(recommendationId);
+
+    recommendation.textContent =
+        "Recommended Policy: " +
+        data.recommendation.policy +
+        " | Hit Rate: " +
+        Number(data.recommendation.hitRate).toFixed(2) +
+        "% | " +
+        data.recommendation.reason;
 }
 
 
-// Display messages
+// DISPLAY MESSAGES
 function showMessage(text, type) {
 
     message.textContent = text;
@@ -289,5 +479,7 @@ function showMessage(text, type) {
 }
 
 
-// Connect button
+// CONNECT BUTTONS
 runButton.addEventListener("click", runSimulation);
+
+benchmarkButton.addEventListener("click", runBenchmark);
