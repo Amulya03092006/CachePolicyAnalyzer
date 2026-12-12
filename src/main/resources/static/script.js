@@ -293,16 +293,14 @@ async function runBenchmark() {
     benchmarkResults.hidden = true;
 
     benchmarkMessage.textContent =
-        "Running 10,000 requests across all three policies. Please wait...";
+        "Running 10,000 requests across four cache implementations. Please wait...";
 
     benchmarkMessage.className = "message loading";
 
     try {
 
         const response = await fetch("/api/benchmark", {
-
             method: "POST"
-
         });
 
         if (!response.ok) {
@@ -315,12 +313,13 @@ async function runBenchmark() {
             throw new Error("Benchmark results are incomplete.");
         }
 
-        const policies = ["FIFO", "LRU", "LFU"];
+        // Four implementations for automated benchmarking
+        const policies = ["NAIVE", "FIFO", "LRU", "LFU"];
 
         validateBenchmark(data.recencyBiased, policies);
         validateBenchmark(data.zipfian, policies);
 
-        // Display both workload results
+        // Display recency-biased results
         displayBenchmarkResults(
             data.recencyBiased,
             "recencyResults",
@@ -328,6 +327,7 @@ async function runBenchmark() {
             policies
         );
 
+        // Display Zipfian results
         displayBenchmarkResults(
             data.zipfian,
             "zipfianResults",
@@ -338,7 +338,8 @@ async function runBenchmark() {
         document.getElementById("benchmarkSummary").textContent =
             "Benchmark completed using cache capacity " +
             data.capacity + " and " + data.totalRequests +
-            " requests per workload. The best policy depends on the workload pattern.";
+            " requests per workload. Four implementations were compared. " +
+            "The best optimized policy depends on the workload pattern.";
 
         benchmarkResults.hidden = false;
 
@@ -376,9 +377,14 @@ function validateBenchmark(data, policies) {
             throw new Error("Missing " + policy + " benchmark.");
         }
 
+        const result = data[policy];
+
         if (
-            !Number.isFinite(Number(data[policy].hitRate)) ||
-            !Number.isFinite(Number(data[policy].executionTimeMs))
+            !Number.isFinite(Number(result.hits)) ||
+            !Number.isFinite(Number(result.misses)) ||
+            !Number.isFinite(Number(result.hitRate)) ||
+            !Number.isFinite(Number(result.evictions)) ||
+            !Number.isFinite(Number(result.executionTimeMs))
         ) {
             throw new Error("Invalid benchmark metrics for " + policy);
         }
@@ -403,7 +409,9 @@ function displayBenchmarkResults(
     tableContainer.innerHTML = "";
 
     const highestRate = Math.max(
-        ...policies.map(policy => Number(data[policy].hitRate))
+        ...policies
+            .filter(policy => policy !== "NAIVE")
+            .map(policy => Number(data[policy].hitRate))
     );
 
     const table = document.createElement("table");
@@ -411,13 +419,19 @@ function displayBenchmarkResults(
     const header = document.createElement("thead");
     const headerRow = document.createElement("tr");
 
-    ["Algorithm", "Hits", "Misses", "Hit Rate", "Evictions", "Time (ms)"]
-        .forEach(title => {
+    [
+        "Algorithm",
+        "Hits",
+        "Misses",
+        "Hit Rate",
+        "Evictions",
+        "Time (ms)"
+    ].forEach(title => {
 
-            const th = document.createElement("th");
-            th.textContent = title;
-            headerRow.appendChild(th);
-        });
+        const th = document.createElement("th");
+        th.textContent = title;
+        headerRow.appendChild(th);
+    });
 
     header.appendChild(headerRow);
     table.appendChild(header);
@@ -430,7 +444,11 @@ function displayBenchmarkResults(
 
         const row = document.createElement("tr");
 
-        if (Number(result.hitRate) === highestRate) {
+        // Highlight best optimized policy, excluding NAIVE
+        if (
+            policy !== "NAIVE" &&
+            Number(result.hitRate) === highestRate
+        ) {
             row.className = "best-result";
         }
 

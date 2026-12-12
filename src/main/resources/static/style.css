@@ -120,16 +120,6 @@ body {
     margin-bottom: 25px;
 }
 
-.section-number {
-    display: inline-block;
-    background: #eeedff;
-    color: #635bdb;
-    padding: 5px 10px;
-    border-radius: 7px;
-    font-size: 11px;
-    font-weight: 800;
-    margin-bottom: 9px;
-}
 
 .section-heading h2 {
     color: #172554;
@@ -506,7 +496,7 @@ footer p {
 }
 
 .benchmark-info-card p {
-    color: #64748b;
+    color: #8b7564;
     font-size: 12px;
     margin-bottom: 14px;
 }

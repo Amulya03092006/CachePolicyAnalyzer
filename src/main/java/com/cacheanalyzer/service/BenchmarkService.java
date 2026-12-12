@@ -2,6 +2,7 @@
 package com.cacheanalyzer.service;
 
 import com.cacheanalyzer.algorithms.CachePolicy;
+import com.cacheanalyzer.algorithms.NaiveCache;
 import com.cacheanalyzer.algorithms.FIFO;
 import com.cacheanalyzer.algorithms.LRU;
 import com.cacheanalyzer.algorithms.LFU;
@@ -19,7 +20,6 @@ public class BenchmarkService {
     private static final int WARMUP_RUNS = 3;
     private static final int MEASURED_RUNS = 7;
 
-    // Run both workload benchmarks
     public Map<String, Object> runBenchmarks() {
 
         List<String> recencyRequests =
@@ -46,22 +46,24 @@ public class BenchmarkService {
         return output;
     }
 
-    // Compare all three policies on the same workload
+    // Compare all four implementations
     private Map<String, Object> benchmarkWorkload(
             List<String> requests) {
 
         Map<String, Object> results = new LinkedHashMap<>();
 
-        results.put("FIFO", benchmarkPolicy(requests, 0));
-        results.put("LRU", benchmarkPolicy(requests, 1));
-        results.put("LFU", benchmarkPolicy(requests, 2));
+        results.put("NAIVE", benchmarkPolicy(requests, 0));
+        results.put("FIFO", benchmarkPolicy(requests, 1));
+        results.put("LRU", benchmarkPolicy(requests, 2));
+        results.put("LFU", benchmarkPolicy(requests, 3));
 
+        // Recommend among the three optimized policies
         results.put("recommendation", recommend(results));
 
         return results;
     }
 
-    // Measure one cache policy
+    // Benchmark one policy
     private Map<String, Object> benchmarkPolicy(
             List<String> requests, int policy) {
 
@@ -104,15 +106,17 @@ public class BenchmarkService {
         return result;
     }
 
-    // Execute one complete simulation
+    // Run requests through selected cache
     private CachePolicy simulate(
             List<String> requests, int policy) {
 
         CachePolicy cache;
 
         if (policy == 0) {
-            cache = new FIFO(CAPACITY);
+            cache = new NaiveCache(CAPACITY);
         } else if (policy == 1) {
+            cache = new FIFO(CAPACITY);
+        } else if (policy == 2) {
             cache = new LRU(CAPACITY);
         } else {
             cache = new LFU(CAPACITY);
@@ -128,7 +132,7 @@ public class BenchmarkService {
         return cache;
     }
 
-    // Recommend policy with highest hit rate
+    // Recommend the best optimized policy by hit rate
     private Map<String, Object> recommend(
             Map<String, Object> results) {
 
@@ -167,7 +171,7 @@ public class BenchmarkService {
 
         recommendation.put(
                 "reason",
-                "This policy achieved the highest hit rate for this workload."
+                "This policy achieved the highest hit rate among FIFO, LRU and LFU for this workload."
         );
 
         return recommendation;
