@@ -1,6 +1,0 @@
-com\cacheanalyzer\controller\CacheController.class
-com\cacheanalyzer\algorithms\LFU.class
-com\cacheanalyzer\CachePolicyAnalyzerApplication.class
-com\cacheanalyzer\algorithms\FIFO.class
-com\cacheanalyzer\algorithms\LRU.class
-com\cacheanalyzer\controller\TestController.class

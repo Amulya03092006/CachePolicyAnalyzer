@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cache Policy Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">CA</div>
+                <div>
+                    <h1>Cache Policy Analyzer</h1>
+                    <p>Smart Cache Replacement Simulator</p>
+                </div>
+            </div>
+
+            <div class="header-tag">
+                JAVA · SPRING BOOT
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- INTRODUCTION -->
+        <section class="intro">
+            <p class="eyebrow">CACHE PERFORMANCE ANALYSIS</p>
+            <h2>Analyze. Compare. Optimize.</h2>
+            <p>
+                Simulate and compare FIFO, LRU and LFU cache replacement
+                algorithms using product request sequences.
+            </p>
+        </section>
+
+        <!-- INPUT SECTION -->
+        <section class="panel input-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-number">01</span>
+                    <h2>Simulation Settings</h2>
+                    <p>Configure your cache and enter product requests.</p>
+                </div>
+            </div>
+
+            <div class="input-grid">
+
+                <div class="form-group">
+                    <label for="capacity">Cache Capacity</label>
+
+                    <input
+                        type="number"
+                        id="capacity"
+                        min="1"
+                        value="3"
+                        placeholder="Enter cache capacity"
+                    >
+
+                    <small>Maximum number of products stored in cache.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="requests">Product Request Sequence</label>
+
+                    <textarea
+                        id="requests"
+                        rows="5"
+                        placeholder="Example: IPHONE, LAPTOP, IPHONE, SHOES, WATCH"
+                    ></textarea>
+
+                    <small>Separate product names using commas or spaces.</small>
+                </div>
+
+            </div>
+
+            <div class="input-actions">
+
+                <button class="sample-btn" id="sampleBtn" type="button">
+                    Load Sample Data
+                </button>
+
+                <button class="run-btn" id="runBtn" type="button">
+                    <span>Run Simulation</span>
+                    <span>→</span>
+                </button>
+
+            </div>
+
+            <p id="message" class="message" role="status" aria-live="polite"></p>
+
+        </section>
+
+        <!-- RESULTS SECTION -->
+        <section class="panel results-section" id="resultsSection" hidden>
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-number">02</span>
+                    <h2>Simulation Results</h2>
+                    <p>Detailed performance metrics for each algorithm.</p>
+                </div>
+            </div>
+
+            <div class="results-grid" id="results"></div>
+
+        </section>
+
+        <!-- COMPARISON SECTION -->
+        <section class="panel comparison-section" id="comparisonSection" hidden>
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-number">03</span>
+                    <h2>Performance Comparison</h2>
+                    <p>Compare cache hit rates across all three algorithms.</p>
+                </div>
+            </div>
+
+            <div id="comparisonChart" class="chart-container"></div>
+
+            <div id="bestPolicy" class="best-policy"></div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <h3>Cache Policy Analyzer</h3>
+            <p>FIFO | LRU | LFU</p>
+            <p class="footer-small">
+                Java Spring Boot Project · Cache Replacement Policy Simulator
+            </p>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
