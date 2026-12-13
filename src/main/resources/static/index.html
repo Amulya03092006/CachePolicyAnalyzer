@@ -92,7 +92,11 @@
                 <button class="sample-btn" id="sampleBtn" type="button">
                     Load Sample Data
                 </button>
-
+                
+                <button class="sample-btn" id="clearBtn" type="button">
+                   Clear Inputs
+                </button>
+                
                 <button class="run-btn" id="runBtn" type="button">
                     <span>Run Simulation</span>
                     <span>→</span>
@@ -103,6 +107,57 @@
             <p id="message" class="message" role="status" aria-live="polite"></p>
 
         </section>
+        <!-- CACHE ALGORITHM GUIDE -->
+
+<section class="panel algorithm-guide">
+
+    <div class="section-heading">
+        <div>
+            <h2>Understanding Cache Algorithms</h2>
+            <p>Learn how different cache replacement policies work.</p>
+        </div>
+    </div>
+
+    <div class="benchmark-info">
+
+        <div class="benchmark-info-card">
+            <h3>FIFO</h3>
+            <p>
+                First In, First Out removes the item
+                that entered the cache earliest.
+            </p>
+        </div>
+
+        <div class="benchmark-info-card">
+            <h3>LRU</h3>
+            <p>
+                Least Recently Used removes the item
+                that has not been accessed for the longest time.
+            </p>
+        </div>
+
+        <div class="benchmark-info-card">
+            <h3>LFU</h3>
+            <p>
+                Least Frequently Used removes the item
+                with the lowest access frequency.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="benchmark-info-card">
+        <h3>What are Cache Hits and Misses?</h3>
+        <p>
+            Cache Hit: Requested data is already available in the cache.
+        </p>
+        <p>
+            Cache Miss: Requested data is not available in the cache
+            and must be loaded.
+        </p>
+    </div>
+
+</section>
 
         <!-- RESULTS SECTION -->
         <section class="panel results-section" id="resultsSection" hidden>
