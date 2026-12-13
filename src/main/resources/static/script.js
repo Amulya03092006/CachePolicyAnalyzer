@@ -501,3 +501,40 @@ function showMessage(text, type) {
 runButton.addEventListener("click", runSimulation);
 
 benchmarkButton.addEventListener("click", runBenchmark);
+// CLEAR INPUTS AND PREVIOUS RESULTS
+const clearButton = document.getElementById("clearBtn");
+
+clearButton.addEventListener("click", function () {
+
+    // Reset input fields
+    document.getElementById("capacity").value = 3;
+    document.getElementById("requests").value = "";
+
+    // Clear simulation results
+    results.innerHTML = "";
+    chart.innerHTML = "";
+    bestPolicy.textContent = "";
+
+    // Hide previous simulation results
+    resultsSection.hidden = true;
+    comparisonSection.hidden = true;
+
+    // Clear simulation messages
+    message.textContent = "";
+    message.className = "message";
+
+    // Clear benchmark results
+    benchmarkResults.hidden = true;
+    benchmarkMessage.textContent = "";
+    benchmarkMessage.className = "message";
+
+    // Clear benchmark tables and recommendations
+    document.getElementById("recencyResults").innerHTML = "";
+    document.getElementById("zipfianResults").innerHTML = "";
+
+    document.getElementById("recencyRecommendation").textContent = "";
+    document.getElementById("zipfianRecommendation").textContent = "";
+
+    document.getElementById("benchmarkSummary").textContent = "";
+
+});
