@@ -14,7 +14,7 @@ A Java Spring Boot web application that simulates and compares cache replacement
 
 ## Technologies Used
 
-- Java 21
+- Java 25
 - Spring Boot
 - Maven
 - HTML
@@ -79,7 +79,7 @@ Let C represent cache capacity.
 
 ## Run the Application
 
-Make sure Java 21 and Maven are installed.
+Make sure Java 25 and Maven are installed.
 
 ```bash
 mvn spring-boot:run
